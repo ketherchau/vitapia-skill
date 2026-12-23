@@ -2,7 +2,7 @@
 name: vitapia
 description: Test posts and ideas on a simulated Hong Kong audience, and find out what works on someone's own social account, through the Vitapia MCP server. Pre-Flight Check (PR risk, likely comments, safer rewrite), audience reaction, Go Viral rewrites, Pulse Check surveys answered by a swarm of simulated people (Vitapia's engine, the user's own agents, or their local model), and a detailed account report (best times, formats, topics, what earns views, comments, shares and saves) with a posting plan and forecasts for draft posts. Includes sign-up, onboarding and a dedicated Vitapia space. Use when the user asks to connect or use Vitapia, check a post before publishing, test a product, price or campaign idea, analyse a Facebook, Instagram, Threads, Xiaohongshu (RED), TikTok, LinkedIn or X account, find the best time to post, predict how a post will do, or get more engagement.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Vitapia
@@ -91,7 +91,7 @@ If `engine` is `heuristic`, the full check was unavailable and this is a rough e
 1. Ask what decision the answer will change. If none, suggest something cheaper.
 2. Write a **scenario**: what people would really know (product, price, alternatives). Neutral, no selling.
 3. Write 1 to 5 **questions**, each about one thing, with options that do not overlap and a real way to say no ("Would not buy", "Not sure"). No leading wording.
-4. Pick the size: 30 people for a first look, 100 to 300 for a decision, more only to compare groups. Show questions, audience and price, and get a yes.
+4. Set the audience with `filters`: one value, several (`"18-24,25-34"`) or a mix with shares (`"18-24:20,25-34:45,35-44:35"`). Pick the size: 30 people for a first look, 100 to 300 for a decision, more only to compare groups. Show questions, audience and price, and get a yes.
 5. `run_pulse_check` returns an id at once. Call `get_result` about every 30 seconds until `status` is `Completed` or `Failed`. If your app cannot wait, give the user the link and check next time.
 6. Report the answer to their decision first, then the split per question, two or three quotes, and what you would do. With 30 people, differences under about 20 points may be noise; with 100, about 10.
 

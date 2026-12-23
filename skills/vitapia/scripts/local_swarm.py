@@ -63,10 +63,26 @@ def read_answers(text):
     return parsed["answers"]
 
 
+CHINESE = re.compile(r"[\u3400-\u9fff]")
+
+
+def weak(answers):
+    """What is wrong with the reasons, or None. Vitapia checks the choices; a poor reason would only show up in the quotes."""
+    rows = [(str(x.get("choice")), str(x.get("reasoning") or "").strip(" \"'.\n")) for x in answers if isinstance(x, dict)]
+    if any(not reason for _, reason in rows):
+        return "some answers have no reasoning"
+    if any(CHINESE.search(choice) and not CHINESE.search(reason) for choice, reason in rows):
+        return "the reasoning must be in Chinese, like the questions"
+    if len(rows) >= 3 and len({reason for _, reason in rows}) <= len(rows) // 2:
+        return "the same reasoning was repeated for different questions; give each answer its own"
+    return None
+
+
 def answer(person, survey, a, token):
+    """None if the person's answers were stored, "weak" if they were stored with poor reasons, else the problem."""
     prompt = person["persona"] + "\n\n" + survey.replace("{{disposable_income}}", str(person["disposable_income"]))
     note = ""
-    for _ in range(3):
+    for attempt in range(3):
         messages = [{"role": "user", "content": prompt + note}]
         if a.prefill:
             messages.append({"role": "assistant", "content": a.prefill})
@@ -78,9 +94,13 @@ def answer(person, survey, a, token):
         except (OSError, ValueError, KeyError, IndexError) as e:
             problem = f"{type(e).__name__}: {e}"
         else:
+            poor = weak(answers)
+            if poor and attempt < 2:
+                note = f"\n\nYour last reply could not be used: {poor}. Answer every question again, as valid JSON in the format above."
+                continue
             result = vitapia(a.run_url, token, {"responses": [{"person": person["person"], "answers": answers}]})
             if not result["rejected"]:
-                return None
+                return "weak" if poor else None
             problem = "; ".join(result["rejected"][0]["problems"])
             if "Already answered" in problem:
                 return None
@@ -117,7 +137,7 @@ def main():
     if not a.model_url:
         sys.exit(f"Model {a.model!r} was not found. Available: {servers}")
 
-    start, step, first, total, failed = time.time(), 10, 1, 1, {}
+    start, step, first, total, failed, poor = time.time(), 10, 1, 1, {}, []
     with ThreadPoolExecutor(max(1, a.workers)) as pool:
         while first <= total:
             batch = vitapia(f"{a.run_url}?from={first}&limit={step}", token)
@@ -125,13 +145,18 @@ def main():
                 break
             total, people = batch["total"], batch["people"]
             for person, problem in zip(people, pool.map(lambda x: answer(x, batch["survey_prompt"], a, token), people)):
-                if problem:
+                if problem == "weak":
+                    poor.append(person["person"])
+                elif problem:
                     failed[person["person"]] = problem
             first += step
             print(f"{min(first - 1, total)} of {total} people done, {len(failed)} without a valid answer, {time.time() - start:.0f}s", flush=True)
 
     for person, problem in failed.items():
         print(f"Person {person}: {problem}"[:300])
+    if poor:
+        print(f"Kept, but with blank, repeated or wrong-language reasons after 3 tries: {len(poor)} people. Do not quote them; "
+              "if it is many, use a larger model.")
     end = vitapia(a.run_url, token, {"responses": [], "finish": True}) if failed and a.finish else vitapia(a.run_url, token)
     print(f"{end['answered']} of {end['total']} answered. Status: {end['status']}.")
     if end["status"] == "Running":

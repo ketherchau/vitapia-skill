@@ -14,6 +14,8 @@ A Pulse Check can be answered by three engines. Vitapia samples the same kind of
 
 **Which to offer.** Vitapia's swarm for a decision, more than about 30 people, several rounds, or a report to show others. Own agents to try an idea or save credits. Local model when the user asks for it, or wants the persona answers made on their own machine. Say the trade-off in one line and let the user choose. Never switch engine to avoid a price without telling them.
 
+**Audience.** `filters` takes one value, several (`"18-24,25-34"`), or a fixed mix with shares: for adults 18 to 44, `{"age": "18-24:20,25-34:45,35-44:35"}`. Do not narrow the user's audience to one age band. Vitapia cannot select by marital status, interests or apps used, so put those in the scenario ("You are single and open to dating").
+
 The scenario, questions and finished answers are stored in the user's Vitapia account with every engine. A local model keeps the answering on their computer; it does not keep the survey secret from Vitapia, or from the AI provider behind this chat.
 
 ## Own agents
@@ -52,7 +54,7 @@ Rules for whoever answers:
    For another address add `--model-url http://192.168.1.20:1234/v1`. `--workers 4` answers more people at once if the machine has the memory. If a reasoning model is slow, try `--prefill "<think></think>"`.
 5. If it stops, run the same command again: people who answered are skipped. Then `get_result` and report.
 
-Expect seconds to a minute per person, depending on the computer. Very small models often break the answer format or give everyone the same answer. If many people fail or one option takes nearly everything, say so and suggest a larger model or Vitapia's swarm.
+Expect seconds to a minute per person, depending on the computer. Very small models often break the answer format or give everyone the same answer. The script asks again when a reason is blank, repeated or in the wrong language, and prints how many people still have poor reasons at the end; tell the user that number. If many people fail or one option takes nearly everything, say so and suggest a larger model or Vitapia's swarm.
 
 `run_token` opens this one run for 24 hours. Do not show it in the chat, save it, or send it anywhere but `run_url`.
 
@@ -60,5 +62,6 @@ Expect seconds to a minute per person, depending on the computer. Very small mod
 
 - `answers_per_round` has the counts, `answered_by` the engine and model. Work out percentages from the counts, and for a select-all question divide by the number of people who answered.
 - Say who answered: "30 simulated people sampled by Vitapia, answered by Llama 3.1 on your computer." Never present it as a result from Vitapia's swarm.
+- An answer without a reason is a second choice: people name a runner-up and how sure they are, and Vitapia sometimes counts the runner-up so that a crowd does not collapse onto one favourite. Count it, do not quote it.
 - Do not compare two runs answered by different models as if only the question had changed.
 - With 30 people, differences under about 20 points may be noise.
