@@ -46,9 +46,9 @@ Simulated people are not real people: see [honest limits](#limits).
 | Feature | What you get | Credits |
 |---|---|---|
 | **Pre-Flight Check** | PR risk and why, likely comments, similar Hong Kong cases, a safer rewrite | 20 |
-| **Audience reaction** | Up to 30 simulated people like, comment on or ignore your draft, and say why | 1 per person |
+| **Audience reaction** | A quick panel of simulated people likes, comments on or ignores your draft, and says why (12 people by default, 30 at most) | 1 per person |
 | **Go Viral** | More shareable versions that stay safe | 10 |
-| **Pulse Check** | The swarm: a survey of a simulated Hong Kong population about a product, price or idea, with a report | people x rounds x questions |
+| **Pulse Check** | The full swarm: survey anywhere from a handful to thousands of simulated Hong Kong people about a product, price or idea, with a report | people x rounds x questions |
 | **Own swarm** | The same kind of survey, answered by your own agents or local model | Free |
 | **Account report** | What earns views, comments, shares and saves on *your* account, with a weekly plan | Free |
 | **Post forecast** | Expected range for each draft and time, and how accurate the method was on your past posts | Free |
