@@ -41,7 +41,7 @@ def vitapia(url, token, body=None):
 
 
 def models(url, key):
-    return [m["id"] for m in http(url + "/models", token=key, timeout=5).get("data", [])]
+    return [m["id"] for m in http(url + "/models", token=key, timeout=5).get("data") or []]
 
 
 def find_servers(urls, key):
