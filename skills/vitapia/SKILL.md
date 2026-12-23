@@ -1,8 +1,8 @@
 ---
 name: vitapia
-description: Test posts and ideas on a simulated Hong Kong audience, and find out what works on someone's own social account, through the Vitapia MCP server. Pre-Flight Check (PR risk, likely comments, safer rewrite), audience reaction, Go Viral rewrites, Pulse Check surveys, and a detailed account report (best times, formats, topics, what earns views, comments, shares and saves) with a posting plan and forecasts for draft posts. Includes sign-up, onboarding and a dedicated Vitapia space. Use when the user asks to connect or use Vitapia, check a post before publishing, test a product, price or campaign idea, analyse a Facebook, Instagram, Threads, Xiaohongshu (RED), TikTok, LinkedIn or X account, find the best time to post, predict how a post will do, or get more engagement.
+description: Test posts and ideas on a simulated Hong Kong audience, and find out what works on someone's own social account, through the Vitapia MCP server. Pre-Flight Check (PR risk, likely comments, safer rewrite), audience reaction, Go Viral rewrites, Pulse Check surveys answered by a swarm of simulated people (Vitapia's engine, the user's own agents, or their local model), and a detailed account report (best times, formats, topics, what earns views, comments, shares and saves) with a posting plan and forecasts for draft posts. Includes sign-up, onboarding and a dedicated Vitapia space. Use when the user asks to connect or use Vitapia, check a post before publishing, test a product, price or campaign idea, analyse a Facebook, Instagram, Threads, Xiaohongshu (RED), TikTok, LinkedIn or X account, find the best time to post, predict how a post will do, or get more engagement.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Vitapia
@@ -17,10 +17,13 @@ If a tool named here is missing, or you see one you do not know, get the latest 
 | "How would young women in Wan Chai react?" | `simulate_reaction` | 1 per person, up to 30 |
 | "Make it more shareable" | `go_viral`, after a Pre-Flight Check | 10 |
 | "Would people pay HK$68 for this?" | `run_pulse_check` | people x rounds x questions |
+| "Run it on my own agents / my local model" | `start_own_swarm` | free |
 | "What works on my account?" | `analyze_account` | free |
 | "Which draft will do better, and when?" | `forecast_posts` | free |
 
 `get_status` has the current prices. If they differ from this table, `get_status` is right.
+
+**Why not just answer yourself?** One assistant asked "would people buy this?" gives one averaged opinion. A swarm asks many separate people, each with their own age, income, district, household and habits from Hong Kong population data, and counts the answers. So when the user asks what people would think, run a swarm. Do not play the audience from your own head and present it as a result.
 
 ## Connect (once)
 
@@ -94,6 +97,14 @@ If `engine` is `heuristic`, the full check was unavailable and this is a rough e
 
 These are simulated people built from Hong Kong population data, not a poll of real ones. Say so once per report. For a costly or irreversible decision, recommend checking with real customers too. Never present simulated opinion as a real poll, for example in a press release or political message.
 
+### Who answers: Vitapia's swarm, their own agents, or their local model
+
+`run_pulse_check` uses Vitapia's swarm and is the default. `start_own_swarm` is a free option: Vitapia still picks the people, checks every answer and counts, but the user's own agents or a model on their own computer do the answering (up to 200 people, 8 questions, one round, no written report). Mention it when the user asks about their own agents or model, is short of credits, or wants to try an idea first.
+
+**A local model works only when you, the user's agent, can reach it**: you must be able to run commands on the computer that reaches the model. In a web or phone chat app, Meta Muse or a cloud sandbox you cannot; say so and offer the other two.
+
+Read [references/own-swarm.md](references/own-swarm.md) before starting one.
+
 ## Social account report, plan and forecast
 
 Read [references/social-analysis.md](references/social-analysis.md) before you start: how to read an account safely, what to send, how to write the report. For advice beyond their own data, use [references/best-practices.md](references/best-practices.md), which marks what is official, what third parties measured, and what is folklore.
@@ -144,6 +155,7 @@ Answer in the language the user writes in and keep it for cards, prices and erro
 | Too many calls | Wait the seconds given, then try once. |
 | Costs more than `max_credits` | Tell them the real price and ask. |
 | Timeout | `list_results` first. Never repeat blindly. |
+| Local model not found | Is its server started, and are you on the same computer? See own-swarm.md. |
 | Fewer than 10 usable posts | Read `posts_skipped`: often a missing timezone offset or posts under 3 days old. |
 
 To disconnect: Vitapia, API & Docs, Connected assistants. It takes effect at once.

@@ -4,17 +4,42 @@
 
 <p align="center"><b>English</b> · <a href="docs/README.zh-TW.md">繁體中文</a></p>
 
-<p align="center"><b>Know how a post will land before you publish it.</b></p>
+<p align="center"><b>Ask a crowd, not a chatbot, before you publish.</b></p>
 
-<p align="center">A skill for your AI assistant. Check posts for PR risk, ask a simulated Hong Kong audience, and find out what really works on your own social accounts, right in your chat.</p>
+<p align="center">A skill that gives your AI assistant a swarm of simulated Hong Kong people. Test posts, prices and ideas on them, check PR risk, and find out what really works on your own social accounts.</p>
 
 <p align="center">
+  <a href="#swarm">Why a swarm</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#engines">Use your own model</a> ·
   <a href="skills/vitapia/SKILL.md">The skill</a> ·
   <a href="#security">Security</a> ·
   <a href="#limits">Honest limits</a> ·
   <a href="https://www.vitapia.app">Your account</a>
 </p>
+
+<a id="swarm"></a>
+## Why a swarm, when you already have an assistant?
+
+Ask any assistant "would people pay HK$68 for this?" and you get **one** answer: a sensible average, from nobody in particular. Real crowds do not average. The retiree in public housing says no, the young couple in Tseung Kwan O says yes, and the split between them is the thing you need to know.
+
+Vitapia asks them one by one.
+
+| | Your assistant alone | With Vitapia's swarm |
+|---|---|---|
+| **Who answers** | One model, one voice | Up to thousands of separate simulated people |
+| **Who they are** | Whoever the model imagines | Drawn from 196,201 profiles built to match Hong Kong census figures: age, income, housing, district, job, household |
+| **What you get** | An opinion | A count: how many, which groups, and why, in their words |
+| **Budget** | Easy to forget | Each person has a disposable income, and cannot choose what they cannot afford |
+| **Spread** | Tends to pick the same "best" answer each time | Each person also names a second choice and how sure they are, so the crowd does not collapse onto one favourite |
+| **Bad answers** | You may never notice | Every answer is checked against your options; invalid ones are asked again |
+| **Targeting** | "Imagine you are 25" | Choose age, gender, district, income and housing |
+| **Over time** | Starts again each chat | Several rounds, where people see how others chose; results saved and comparable |
+| **PR risk** | General knowledge | Compared with real Hong Kong PR cases, with links |
+
+Your assistant is still the one you talk to. It writes the questions, runs the swarm and explains the result. Vitapia gives it the crowd.
+
+Simulated people are not real people: see [honest limits](#limits).
 
 ## What it does
 
@@ -23,7 +48,8 @@
 | **Pre-Flight Check** | PR risk and why, likely comments, similar Hong Kong cases, a safer rewrite | 20 |
 | **Audience reaction** | Up to 30 simulated people like, comment on or ignore your draft, and say why | 1 per person |
 | **Go Viral** | More shareable versions that stay safe | 10 |
-| **Pulse Check** | A survey of a simulated Hong Kong population about a product, price or idea | people x rounds x questions |
+| **Pulse Check** | The swarm: a survey of a simulated Hong Kong population about a product, price or idea, with a report | people x rounds x questions |
+| **Own swarm** | The same kind of survey, answered by your own agents or local model | Free |
 | **Account report** | What earns views, comments, shares and saves on *your* account, with a weekly plan | Free |
 | **Post forecast** | Expected range for each draft and time, and how accurate the method was on your past posts | Free |
 
@@ -61,6 +87,28 @@ Or paste this once:
 Set up Vitapia for me with the vitapia skill (https://github.com/ketherchau/vitapia-skill): check the connection, create a space for Vitapia, then help me analyse one of my social accounts, check one draft post and run one small Pulse Check. Go one step at a time, and tell me the price before anything that costs credits.
 ```
 
+<a id="engines"></a>
+## Choose who powers the swarm
+
+Vitapia always picks the people, checks every answer and counts the result. You choose what does the answering.
+
+| | Vitapia's swarm | Your own agents | Your local model |
+|---|---|---|---|
+| **Best for** | Decisions, large groups, reports | Trying an idea | Using a model you already run |
+| **Size** | Thousands of people, several rounds | Up to 200 people, 8 questions, 1 round | Up to 200 people, 8 questions, 1 round |
+| **Written report** | Included | Your assistant writes it | Your assistant writes it |
+| **Vitapia credits** | People x rounds x questions | Free | Free |
+| **You also use** | Nothing | Your own AI allowance | Your computer |
+| **Works in** | Any connected app | Any connected app, best with sub-agents | Agents on your computer only |
+
+**Your own agents.** Say: "Run this survey with your own agents, 20 people."
+
+**Your local model.** Start your model in LM Studio, Ollama or any server with an OpenAI-compatible address, then say: "Run this survey on my local model, 20 people." The skill includes a small script that passes each person to your model and sends the answers back.
+
+> **A local model works only if your agent can reach it.** Use an agent that runs on your own computer, such as Claude Code, Codex or Cursor. Web and phone chat apps, Meta Muse and cloud agents cannot see a model on your machine. Vitapia never connects to your model, so you do not need to open it to the internet.
+
+Quality depends on the model that answers, and every result says which one it was. Your survey and the answers are saved in your Vitapia account whichever you choose.
+
 ## Just talk to your assistant
 
 | You say | Your assistant does |
@@ -68,6 +116,7 @@ Set up Vitapia for me with the vitapia skill (https://github.com/ketherchau/vita
 | "Is this safe to post?" | Shows the risk, the phrase that causes it, and a rewrite |
 | "Which of these two would young renters prefer?" | Shows both to the same simulated audience |
 | "Would people pay HK$68 for this?" | Writes a neutral survey, tells you the price, runs it after your yes |
+| "Run it on my local model instead" | Finds the model on your computer, and has it answer as each person |
 | "What works on my account?" | Reads your posts with you and writes a detailed report |
 | "When should I post this?" | Compares times using your own history, and says how sure it is |
 | "Plan my week" | Days, times, formats, topics and first lines, with two experiments |

@@ -27,6 +27,8 @@ A page usually cannot call Vitapia itself. A tap adds a queued row and **starts 
 
 A Pulse Check runs in the background: save the `id` in `resultId` as soon as it comes back, keep the row `running`, and call `get_result` about every 30 seconds until it is `Completed` or `Failed`.
 
+An own-swarm run (`start_own_swarm`) can be queued too, as kind `ownSwarm` with engine `agent`. Offer the local model only if the host's agent can run commands on the user's own computer; a hosted app cannot. Label the result with `answered_by`.
+
 ## Snapshot and storage
 
 The agent writes, the page reads:
