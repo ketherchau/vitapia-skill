@@ -2,7 +2,7 @@
 name: vitapia
 description: Test posts and ideas on a simulated Hong Kong audience, and find out what works on someone's own social account, through the Vitapia MCP server. Pre-Flight Check (PR risk, likely comments, safer rewrite), audience reaction, Go Viral rewrites, Pulse Check surveys answered by a swarm of simulated people (Vitapia's engine, the user's own agents, or their local model), and a detailed account report (best times, formats, topics, what earns views, comments, shares and saves) with a posting plan and forecasts for draft posts. Includes sign-up, onboarding and a dedicated Vitapia space. Use when the user asks to connect or use Vitapia, check a post before publishing, test a product, price or campaign idea, analyse a Facebook, Instagram, Threads, Xiaohongshu (RED), TikTok, LinkedIn or X account, find the best time to post, predict how a post will do, or get more engagement.
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # Vitapia
@@ -37,7 +37,7 @@ Then call `get_status` before anything else, and tell the user which account you
 
 Do not leave Vitapia as one more topic in a long chat. Give it a home.
 
-- If your host can build a real page or app for the space (Meta Muse and similar), read [references/app-space.md](references/app-space.md) first.
+- If your host can build a real page or app for the space (Meta Muse and similar), use the ready-made page in [assets/space.html](assets/space.html) and connect it as [references/app-space.md](references/app-space.md) says. Do not design one from scratch.
 - Create a dedicated space (project, folder, workspace, custom assistant or pinned chat) named **Vitapia**. If you cannot create one, give the user two lines to paste into a new one.
 - Put in its instructions: this skill's name and address (`https://github.com/ketherchau/vitapia-skill`), "start every session with `get_status`", their language, and their spending rule (below).
 - Save to memory: language, brand or account names, platforms, audience timezone, main goal, topic list. Never save passwords, keys, or other people's comments.

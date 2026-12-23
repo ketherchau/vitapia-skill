@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vitapia</title>
+<!-- Vitapia space. One file, nothing loaded from elsewhere. How to connect it: references/app-space.md.
+     Define window.vitapiaHost = { read, enqueue, seen, setLocale, ownSwarm } before this page's script, or it runs on made-up data. -->
+<style>
+:root{--paper:#f0f4f3;--card:#fff;--ink:#10231e;--soft:#4f635c;--line:#d3ddd9;--tram:#00704f;--on-tram:#fff;--wash:#dcece6;--road:#33444a;--kerb:#c3cfcb;--stripe:#f6f9f8;--red:#c92a23;--amber:#986000;--sky:#0a7296;--shade:rgb(16 35 30/.45);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#0d1819;--card:#152426;--ink:#ebf4f1;--soft:#a2b6af;--line:#2a4245;--tram:#35d6a2;--on-tram:#04231a;--wash:#173a34;--road:#1d2c31;--kerb:#2b3f42;--stripe:#a9bab5;--red:#ff7a71;--amber:#f3b83f;--sky:#5ac8e8;--shade:rgb(0 0 0/.6);color-scheme:dark}}
+:root[data-theme=dark]{--paper:#0d1819;--card:#152426;--ink:#ebf4f1;--soft:#a2b6af;--line:#2a4245;--tram:#35d6a2;--on-tram:#04231a;--wash:#173a34;--road:#1d2c31;--kerb:#2b3f42;--stripe:#a9bab5;--red:#ff7a71;--amber:#f3b83f;--sky:#5ac8e8;--shade:rgb(0 0 0/.6);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI Variable Text","PingFang HK","Noto Sans HK","Microsoft JhengHei",system-ui,sans-serif;overflow-wrap:anywhere;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+[hidden]{display:none!important}
+h1{font-size:1.75rem;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.125rem;line-height:1.3;font-weight:700}
+.soft{color:var(--soft)}.small{font-size:.875rem}.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1040px;margin:auto;padding:0 16px}
+.stack{display:grid;gap:16px;min-width:0}.tight{display:grid;gap:8px;min-width:0}.stack>*,.tight>*{min-width:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0;min-height:60px}
+.top b{font-size:1.125rem;letter-spacing:-.01em;margin-right:auto}
+.pill{border:0;border-radius:99px;background:var(--wash);padding:6px 14px;min-height:44px;font-weight:600}
+.demo{background:var(--amber);color:var(--card);text-align:center;padding:6px 16px;font-size:.875rem;font-weight:600}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;max-width:560px;margin:auto}
+nav button{flex:1;min-width:0;background:none;border:0;padding:8px 2px 10px;font-size:.75rem;font-weight:600;color:var(--soft);display:grid;justify-items:center;gap:3px;position:relative}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--tram)}nav [aria-current] svg{fill:var(--wash)}
+nav i{position:absolute;top:6px;left:calc(50% + 10px);width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--card)}
+.btn{border:0;border-radius:12px;background:var(--tram);color:var(--on-tram);font-weight:700;padding:12px 18px;min-height:48px}
+.btn.quiet{background:var(--wash);color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}.btn:active:not(:disabled){transform:translateY(1px)}
+.wide{width:100%}
+.card{background:var(--card);border-radius:18px;padding:18px}
+textarea,.in{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
+textarea{min-height:132px;resize:vertical;display:block}
+label{font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:none;border-radius:99px;min-height:44px;padding:6px 14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+input[type=range]{width:100%;height:44px;accent-color:var(--tram)}
+/* the crossing */
+.street{position:relative;border-radius:22px;overflow:hidden;background:var(--kerb)}
+.street>svg{display:block;width:100%;height:auto}
+.fig{cursor:pointer}.fig:focus-visible{outline:none}.fig:focus-visible .hit{stroke:var(--sky);stroke-width:2.5}
+.fig .who{transition:transform 1.5s cubic-bezier(.3,.7,.4,1)}
+.away .who{transform:translateX(var(--from))}
+.on .hit{stroke:var(--stripe);stroke-width:2}
+.asking .who{animation:cross var(--t) linear infinite alternate}
+.asking .la,.away .la{animation:step .5s ease-in-out infinite alternate}.asking .lb,.away .lb{animation:step .5s ease-in-out infinite alternate-reverse}
+.la,.lb{transform-box:fill-box;transform-origin:50% 0}
+@keyframes cross{from{transform:translateX(-34px)}to{transform:translateX(34px)}}
+@keyframes step{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+.say{position:absolute;z-index:2;width:min(250px,72%);background:var(--card);border-radius:14px;padding:12px 14px;font-size:.875rem;line-height:1.4;box-shadow:0 6px 24px var(--shade);transform:translate(-50%,-100%)}
+.say:after{content:"";position:absolute;left:var(--tail,50%);top:100%;border:8px solid transparent;border-top-color:var(--card);margin-left:-8px}
+.track{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;background:var(--tram);border-radius:9px;transition:width .6s}
+/* answers made of people */
+.ans{display:block;width:100%;text-align:left;border:0;background:none;padding:12px;border-radius:14px}
+.ans[aria-pressed=true]{background:var(--wash)}
+.ans .row{flex-wrap:nowrap;align-items:baseline}.ans strong{font-size:1.375rem;letter-spacing:-.02em}
+.crowd{display:flex;flex-wrap:wrap;gap:1px 0;margin-top:6px;color:var(--soft)}.lead .crowd{color:var(--tram)}
+.crowd svg{width:17px;height:30px;fill:currentColor}
+.fresh .crowd svg{animation:arrive .5s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*18ms)}
+@keyframes arrive{from{transform:translateX(-60px);opacity:0}}
+blockquote{background:var(--paper);border-radius:4px 16px 16px;padding:12px 14px}
+blockquote footer{color:var(--soft);font-size:.875rem;margin-top:4px}
+/* the signal */
+.verdict{display:grid;grid-template-columns:84px 1fr;gap:18px;align-items:center}
+.signal{background:#0c1416;border-radius:16px;padding:8px;display:grid;gap:8px}
+.lamp{aspect-ratio:1;border-radius:50%;background:#1d282b;display:grid;place-items:center;color:#334246}
+.lamp svg{width:70%;height:70%;fill:currentColor}
+.stop .lamp:first-child{background:#3b0f0d;color:#ff5a50}.go .lamp:last-child{background:#07372a;color:#3ff0b2}.wait .lamp:last-child{background:#3a2a04;color:#ffc342}
+.heat{display:grid;grid-template-columns:auto repeat(7,1fr);gap:4px;font-size:.75rem;text-align:center;align-items:center}
+.heat button{border:0;border-radius:8px;min-height:44px;padding:0;font-size:.75rem;font-weight:700;background:var(--line);color:var(--ink)}
+.heat button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px}
+.heat .none{min-height:44px;border-radius:8px;border:1.5px dashed var(--line)}
+.lift{display:grid;grid-template-columns:1fr auto;gap:2px 12px}.lift .track{grid-column:1/-1}.down .track i{background:var(--red)}
+.range{position:relative;height:30px}.range:before{content:"";position:absolute;inset:13px 0;height:4px;background:var(--line);border-radius:4px}
+.range i{position:absolute;top:8px;height:14px;border-radius:9px;background:var(--sky);opacity:.45}.range b,.range u{position:absolute;top:4px;width:6px;height:22px;border-radius:4px;background:var(--sky);margin-left:-3px}.range u{background:var(--ink);border-radius:50%;height:14px;width:14px;top:8px;margin-left:-7px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:12px 0;min-height:56px;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.item>span:first-child{flex:1;min-width:0}.clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.new{background:var(--red);color:var(--card);border-radius:99px;font-size:.75rem;font-weight:700;padding:2px 9px;flex:none}
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:22px;width:min(420px,calc(100% - 24px));margin:auto}dialog::backdrop{background:var(--shade)}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px}dd{font-weight:700;text-align:right}
+.err{color:var(--red);font-weight:600}
+.thumb{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-width:860px){body{padding:0 0 40px 96px}nav{inset:0 auto 0 0;width:96px;border:0;border-right:1px solid var(--line)}nav div{flex-direction:column;padding-top:76px;gap:6px}nav button{padding:12px 4px}h1{font-size:2.25rem}.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden></div>
+<div class="wrap"><header class="top"><b>Vitapia</b><button class="pill" id="lang"></button><button class="pill num" id="credits"></button></header><main id="main" tabindex="-1" style="outline:0"></main></div>
+<nav><div id="nav"></div></nav>
+<dialog id="sheet"></dialog>
+<div id="live" class="sr" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+// ------------------------------------------------------------------ helpers
+// Every text goes in as a text node. Post text, comments and quotes are never treated as markup.
+const NS = 'http://www.w3.org/2000/svg', $ = (id) => document.getElementById(id);
+const put = (n, kids) => { for (const k of kids.flat(9)) if (k != null && k !== false) n.append(k.nodeType ? k : String(k)); return n; };
+const make = (n, a) => { for (const [k, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (k === 'value') n.value = v; else n.setAttribute(k, v === true ? '' : v); } return n; };
+const h = (tag, a, ...kids) => put(make(document.createElement(tag), a), kids);
+const s = (tag, a, ...kids) => put(make(document.createElementNS(NS, tag), a), kids);
+let zh = false, S = { tab: 'home' }, snap = null, rows = [], sig = '', opened = null, fresh = false;
+// Language: the user's own choice, else the device's. The latest choice wins, made here or through the assistant (snapshot.locale).
+const isZh = (t) => /^(zh|yue)/i.test(t || '');
+const deviceLang = () => [...(navigator.languages || []), navigator.language].find((t) => /^(zh|yue|en)/i.test(t || '')) || 'en';
+let picked = null; try { picked = JSON.parse(localStorage.getItem('vitapia-lang')); } catch { /* storage blocked: the choice lasts until the page closes */ }
+const pickLang = () => { const asked = (snap && snap.locale) || ''; if (picked && picked.over !== asked) { picked = null; try { localStorage.removeItem('vitapia-lang'); } catch { /* see above */ } } zh = isZh(picked ? picked.locale : asked || deviceLang()); };
+const L = (en, zhText) => (zh ? zhText : en);           // add a language by editing these pairs
+const n0 = (v) => Number(v || 0).toLocaleString(zh ? 'zh-HK' : 'en');
+const when = (d) => (d ? new Date(d).toLocaleString(zh ? 'zh-HK' : 'en', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+const rnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const chip = (text, on, click) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(!!on), onclick: click }, text);
+const field = (id, label, el, hint) => h('div', { class: 'tight' }, h('label', { for: id }, label), make(el, { id }), hint && h('p', { class: 'small soft' }, hint));
+const simulated = () => h('p', { class: 'small soft' }, L('Simulated audience, not a poll of real people.', '模擬受眾，並非真人民調。'));
+
+// ------------------------------------------------------------------ host
+const TOOLS = { preflight_check: ['Pre-Flight Check', '貼文事前風險檢查'], simulate_reaction: ['Audience reaction', '受眾反應'], go_viral: ['Go Viral', 'Go Viral'], run_pulse_check: ['Pulse Check', '社會模擬測試'], start_own_swarm: ['Survey by your own agents', '由你的助理回答的問卷'], refresh: ['Refresh', '更新'] };
+const kindName = (k) => (TOOLS[k] ? L(...TOOLS[k]) : k);
+const busy = () => rows.filter((r) => r.status === 'queued' || r.status === 'running');
+const price = (tool, x) => { const p = snap.prices || {}; return tool === 'simulate_reaction' ? (parseInt(p.simulate_reaction, 10) || 1) * x.sample_size : tool === 'run_pulse_check' ? (parseInt(p.run_pulse_check, 10) || 1) * x.num_agents * (x.rounds || 1) * x.questions.length : Number(p[tool]) || 0; };
+
+function confirmRun(tool, input, about) {
+  const cost = price(tool, input), left = snap.credits - cost, d = $('sheet'), poor = left < 0;
+  const run = h('button', { class: 'btn', disabled: poor, onclick: async () => {
+    run.disabled = true; // one tap, one row
+    try { await host.enqueue({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(), tool, input, maxCredits: cost, status: 'queued', createdAt: new Date().toISOString() }); d.close(); go('home'); await sync(); }
+    catch (e) { run.disabled = false; d.querySelector('.err').textContent = L('This was not sent: ', '未能送出：') + e.message; }
+  } }, cost ? L(`Run for ${n0(cost)} credits`, `用 ${n0(cost)} 點執行`) : L('Run for free', '免費執行'));
+  d.replaceChildren(h('div', { class: 'stack' }, h('h2', {}, kindName(tool)), h('dl', {}, about.map(([k, v]) => [h('dt', { class: 'soft' }, k), h('dd', {}, v)]), h('dt', { class: 'soft' }, L('Price', '價錢')), h('dd', { class: 'num' }, cost ? L(`${n0(cost)} credits`, `${n0(cost)} 點`) : L('Free', '免費')), h('dt', { class: 'soft' }, L('Credits left after', '之後餘額')), h('dd', { class: 'num' }, n0(left))),
+    h('p', { class: 'err', role: 'alert' }, poor ? L('You need more credits. Lower the number of people, or top up in Vitapia.', '點數不足。請減少人數，或到 Vitapia 增值。') : ''),
+    h('div', { class: 'row' }, run, h('button', { class: 'btn quiet', onclick: () => d.close() }, L('Cancel', '取消')))));
+  d.showModal();
+}
+
+// ------------------------------------------------------------------ people
+const COATS = ['#1f8a6d', '#d8574c', '#e0a030', '#3b7fa6', '#7a6bb0', '#f0ede4', '#53656b', '#c97b9a', '#8fb996'], HAIR = ['#20242a', '#3a2c26', '#8d9499'], SKIN = ['#f1cfae', '#e3b48d', '#c99670'];
+function person(r) {
+  const pick = (a) => a[Math.floor(r() * a.length)], coat = pick(COATS), hair = pick(HAIR), skin = pick(SKIN), kind = r();
+  return s('g', { class: 'body' },
+    s('ellipse', { cx: 0, cy: 1, rx: 9, ry: 2.6, fill: '#000', opacity: .22 }),
+    s('rect', { class: 'la', x: -5, y: -15, width: 4.4, height: 16, rx: 2, fill: '#26343a' }), s('rect', { class: 'lb', x: .8, y: -15, width: 4.4, height: 16, rx: 2, fill: '#1c282d' }),
+    s('path', { d: 'M-8 -13 Q-9 -33 0 -33 Q9 -33 8 -13 Q0 -10 -8 -13Z', fill: coat }),
+    kind > .72 && s('rect', { x: 6, y: -23, width: 8, height: 10, rx: 2, fill: '#c2452f' }),
+    s('circle', { cx: 0, cy: -39, r: 6, fill: skin }), s('path', { d: r() > .5 ? 'M-6.4 -38 Q-7 -46.5 0 -46.5 Q7 -46.5 6.4 -38 Q3 -42 -6.4 -38Z' : 'M-7 -31 Q-9 -47 0 -47 Q9 -47 7 -31 Q5 -41 0 -41.5 Q-5 -41 -7 -31Z', fill: hair }),
+    kind < .2 && [s('path', { d: 'M9 -20 V-52', stroke: '#26343a', 'stroke-width': 1.4 }), s('path', { d: 'M-13 -50 Q9 -73 31 -50 Q25 -53.5 20 -50 Q14.500 -53.500 9 -50 Q3.500 -53.500 -2 -50 Q-7.500 -53.500 -13 -50Z', fill: pick(COATS) })]);
+}
+const MINI = 'M6 5.200a3 3 0 1 1 5 0 3 3 0 0 1-5 0ZM4 11q0-3 4.500-3T13 11v6l-1.500.5L11 27H9l-.5-8L8 27H6l-.5-9.500L4 17Z';
+const mini = (i) => s('svg', { viewBox: '0 0 17 30', 'aria-hidden': 'true', style: `--i:${i}` }, s('path', { d: MINI }));
+const persona = (p) => (p ? (typeof p === 'string' ? p : [p.age || p.age_bracket, p.gender, p.occupation, p.district].filter(Boolean).join(', ')) : L('Simulated person', '模擬市民'));
+
+// What the crowd on the crossing can say: the newest result that has quotes.
+function voices() {
+  for (const r of snap.results || []) { const q = quotesOf(r); if (q.length) return { r, q }; }
+  return { q: [] };
+}
+const inner = (r) => (r.data && (r.data.result || r.data)) || {};
+function quotesOf(r) {
+  const d = inner(r);
+  if (d.quotes) return d.quotes.map((q) => ({ text: q.reasoning, who: persona(q.person), choice: q.choice, q: q.question }));
+  if (d.sample_comments) return d.sample_comments.map((c) => ({ text: c.text, who: c.persona }));
+  return [];
+}
+let walkedIn = false;
+function street(asking) {
+  const { q } = voices(), r = rnd(77), people = [];
+  for (let i = 0; i < 26; i++) people.push({ x: 24 + ((i * 61) % 342) + r() * 14, y: 96 + (i / 26) * 122 + r() * 6 });
+  const stripes = Array.from({ length: 9 }, (_, i) => { const a = 26 + i * 40, b = -34 + i * 53; return s('path', { d: `M${a} 84H${a + 19}L${b + 27} 236H${b}Z`, fill: 'var(--stripe)', opacity: .9 }); });
+  const say = h('div', { class: 'say', hidden: true }), box = h('div', { class: 'street' + (asking ? ' asking' : walkedIn ? '' : ' away') });
+  const talk = (g, p, i) => {
+    const on = g.classList.contains('on'); box.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); say.hidden = on; if (on) return;
+    const v = q[i % q.length], left = Math.min(62, Math.max(38, p.x / 3.9)); g.classList.add('on');
+    say.replaceChildren(h('p', {}, v.text), h('p', { class: 'soft' }, v.who)); say.style.cssText = `left:${left}%;top:${Math.max(52, ((p.y - 52) / 236) * 100)}%;--tail:${Math.min(92, Math.max(8, 50 + (p.x / 3.9 - left) * 1.4))}%`; $('live').textContent = v.text;
+  };
+  const figs = people.map((p, i) => {
+    const k = .72 + (p.y - 96) / 260, can = q.length && !asking;
+    const g = s('g', { class: 'fig', transform: `translate(${p.x} ${p.y}) scale(${k})`, ...(can ? { role: 'button', tabindex: i < q.length ? 0 : -1, 'aria-label': L('Hear what this person thinks', '聽聽這位市民的想法') } : {}) },
+      s('g', { class: 'who', style: `--from:${p.x < 195 ? -420 : 420}px;--t:${4 + r() * 4}s;transition-delay:${i * 25}ms` }, s('rect', { class: 'hit', x: -16, y: -54, width: 32, height: 58, rx: 12, fill: 'transparent' }), person(r)));
+    if (can) { const f = () => talk(g, p, i); g.addEventListener('click', f); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); }
+    return g;
+  });
+  put(box, [s('svg', { viewBox: '0 0 390 236', role: 'group', 'aria-label': L('A street crossing with simulated people', '有模擬市民的行人過路處') }, s('rect', { y: 84, width: 390, height: 152, fill: 'var(--road)' }), s('path', { d: 'M0 84V40h34V22h42v34h26V30h30v-14h38v32h40V26h36v26h30V12h40v38h32V32h42v52Z', fill: 'var(--card)', opacity: .5 }), stripes, figs), say]);
+  if (!walkedIn && !asking) requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('away')));
+  walkedIn = true;
+  return box;
+}
+
+// ------------------------------------------------------------------ screens
+const TABS = { home: ['Home', '主頁', 'M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z'], check: ['Check', '檢查', 'M9 3h6v18H9ZM12 7.500v.01M12 12v.01M12 16.500v.01'], ask: ['Ask', '提問', 'M4 5h16v11H11l-5 4v-4H4Z'], account: ['Account', '帳戶', 'M4 20V10M10 20V4M16 20v-7M21 20H3'], plan: ['Plan', '計劃', 'M4 6h16v14H4ZM4 10h16M8 3v4M16 3v4'] };
+const go = (tab) => { S.tab = tab; opened = null; paint(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); };
+const quiet = (title, text, label, act) => h('section', { class: 'card stack' }, h('h2', {}, title), h('p', { class: 'soft' }, text), label && h('div', {}, h('button', { class: 'btn', onclick: act }, label)));
+
+function runBar() {
+  return busy().map((r) => { const p = r.progress; return h('section', { class: 'card tight' }, h('div', { class: 'row between' }, h('h2', {}, kindName(r.tool)), h('span', { class: 'soft num' }, p ? L(`${n0(p.completed)} of ${n0(p.total)} people`, `${n0(p.completed)} / ${n0(p.total)} 人`) : r.status === 'queued' ? L('Waiting to start', '等待開始') : L('Running', '進行中'))), p && h('div', { class: 'track' }, h('i', { style: `width:${(p.completed / Math.max(1, p.total)) * 100}%` }))); });
+}
+const failed = () => rows.filter((r) => r.status === 'failed' && !S['hide' + r.id]).slice(-2).map((r) => h('section', { class: 'card tight' }, h('h2', {}, L(`${kindName(r.tool)} did not finish`, `${kindName(r.tool)}未能完成`)), h('p', { class: 'soft' }, r.error || L('No reason was given. Ask your assistant to check before running it again.', '沒有提供原因。重新執行前，請先叫助理檢查。')), h('div', {}, h('button', { class: 'btn quiet', onclick: () => { S['hide' + r.id] = 1; paint(); } }, L('Dismiss', '關閉')))));
+
+function home() {
+  const b = busy(), { r, q } = voices(), list = snap.results || [];
+  const title = b.length ? L('Asking the crowd now', '正在詢問市民') : q.length ? L('Tap someone to hear why', '點選市民，聽聽原因') : L('What do you want to ask Hong Kong?', '你想問香港人甚麼？');
+  return h('div', { class: 'stack' }, h('h1', {}, title), h('div', { class: 'two stack' }, h('div', { class: 'stack' }, street(b.length > 0), q.length && !b.length ? h('p', { class: 'small soft' }, L(`They are answering "${r.title}". Simulated people, not real ones.`, `他們正在回答「${r.title}」。模擬市民，並非真人。`)) : null),
+    h('div', { class: 'stack' }, runBar(), failed(), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => go('check') }, L('Check a post', '檢查貼文')), h('button', { class: 'btn quiet', onclick: () => go('ask') }, L('Ask a question', '提出問題'))), snap.next && h('p', {}, h('strong', {}, L('Next: ', '下一步：')), snap.next),
+      list.length > 0 && h('section', { class: 'card' }, h('h2', {}, L('Results', '結果')), list.slice(0, 8).map((x) => h('button', { class: 'item', onclick: () => open(x) }, h('span', {}, h('span', { class: 'clip' }, x.title), h('span', { class: 'small soft' }, `${kindName(x.tool)}, ${when(x.at)}`)), x.isNew && h('span', { class: 'new' }, L('New', '新'))))))));
+}
+function open(x) { opened = x.id; fresh = true; if (x.isNew) { x.isNew = false; Promise.resolve(host.seen && host.seen(x.id)).catch(() => {}); } paint(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); fresh = false; }
+
+const MAN = { stop: 'M12 2.500a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600ZM8.500 8h7v7H14v7h-1.500v-6h-1v6H10v-7H8.500Z', go: 'M13 2.500a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400ZM11 7.500l3.500.5 1 3 2.500 1.500-.7 1.300-3-1.600-.6-1.200-.8 3 2.300 3V22h-1.800v-4.300L11 14.800 9.500 18.500 6.500 22 5 21l2.800-3.600L9.500 10 8 11.500l-.7 2.500-1.500-.4L6.700 10.500Z' };
+function verdict(x) {
+  const d = inner(x), k = d.pr_risk || {}, cls = k.level === 'low' ? 'go' : k.level === 'medium' ? 'wait' : 'stop';
+  const word = { go: L('Clear to post', '可以發佈'), wait: L('Fix it first', '先改一改'), stop: L("Don't post this", '不要發佈') }[cls], c = (d.insights || {}).predicted_comments || [], re = (d.revised_post || {}).text, cases = d.similar_cases || [];
+  return [h('section', { class: 'card verdict ' + cls }, h('div', { class: 'signal', 'aria-hidden': 'true' }, ['stop', 'go'].map((m) => h('div', { class: 'lamp' }, s('svg', { viewBox: '0 0 24 24' }, s('path', { d: MAN[m] }))))), h('div', { class: 'tight' }, h('h1', {}, word), h('p', {}, L(`Risk: ${k.level || 'unknown'}, ${k.score ?? '?'} out of 100`, `風險：${{ low: '低', medium: '中', high: '高', critical: '極高' }[k.level] || '未知'}，${k.score ?? '?'} / 100`)), k.rationale && h('p', { class: 'soft' }, k.rationale))),
+    re && h('section', { class: 'card stack' }, h('h2', {}, L('Safer version', '較安全的版本')), h('p', { style: 'white-space:pre-wrap' }, re), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(re); b.textContent = L('Copied', '已複製'); } catch { b.textContent = L('Select the text to copy it', '請選取文字複製'); } } }, L('Copy', '複製')), h('button', { class: 'btn quiet', onclick: () => { S.text = re; go('check'); } }, L('Test this version', '測試這個版本')))),
+    (k.triggers || []).length > 0 && h('section', { class: 'card tight' }, h('h2', {}, L('What could upset people', '可能惹起反感的地方')), h('ul', { style: 'padding-left:20px' }, k.triggers.map((t) => h('li', {}, t)))),
+    c.length > 0 && h('section', { class: 'card tight' }, h('h2', {}, L('Comments you may get', '可能出現的留言')), c.map((m) => h('blockquote', {}, typeof m === 'string' ? m : m.text, m.reasoning && h('footer', {}, m.reasoning)))),
+    cases.length > 0 && h('section', { class: 'card tight' }, h('h2', {}, L('Similar Hong Kong cases', '相似的香港個案')), cases.slice(0, 3).map((m) => h('p', {}, m.title)))];
+}
+function crowdRows(entries, total, pressed, pick) {
+  const per = Math.max(1, Math.ceil(total / 60)), top = Math.max(...entries.map((e) => e[1])); let i = 0;
+  return [entries.map(([name, n]) => h('button', { type: 'button', class: 'ans' + (n === top && n ? ' lead' : ''), 'aria-pressed': String(pressed === name), onclick: () => pick(name) }, h('span', { class: 'row between' }, h('span', {}, name), h('strong', { class: 'num' }, `${Math.round((n / Math.max(1, total)) * 100)}%`)), h('span', { class: 'crowd' }, Array.from({ length: Math.round(n / per) }, () => mini(i++))), h('span', { class: 'small soft num' }, L(`${n0(n)} of ${n0(total)}`, `${n0(n)} / ${n0(total)} 人`)))), per > 1 && h('p', { class: 'small soft' }, L(`Each figure is about ${per} people.`, `每個人形約代表 ${per} 人。`))];
+}
+function pulse(x) {
+  const d = inner(x), last = (d.answers_per_round || []).slice(-1)[0] || {}, own = d.answered_by && typeof d.answered_by === 'object';
+  return [h('p', { class: 'soft' }, own ? L(`Answered by ${d.answered_by.model || 'your own agents'}, not Vitapia's swarm.`, `由${d.answered_by.model || '你的助理'}回答，並非 Vitapia 的模擬群體。`) : L("Answered by Vitapia's swarm.", '由 Vitapia 的模擬群體回答。')),
+    (d.questions || []).map((q) => {
+      const c = last[q.q_id] || {}, sum = Object.values(c).reduce((a, b) => a + b, 0), people = q.type === 'multi' ? (d.progress && d.progress.completed) || sum : sum, entries = (q.options || Object.keys(c)).map((o) => [o, c[o] || 0]), key = x.id + q.q_id, sel = S[key], quotes = quotesOf(x).filter((v) => v.q === q.q_id && (!sel || v.choice === sel));
+      return h('section', { class: 'card stack' + (fresh ? ' fresh' : '') }, q.text !== x.title && h('h2', {}, q.text), h('div', {}, crowdRows(entries, people, sel, (o) => { S[key] = sel === o ? null : o; paint(); })), q.type === 'multi' && h('p', { class: 'small soft' }, L('People could pick more than one.', '可選多於一項。')), sel && !quotes.length && h('p', { class: 'soft' }, L('No quote was returned for this answer.', '這個答案沒有引述。')), quotes.slice(0, 3).map((v) => h('blockquote', {}, v.text, h('footer', {}, v.who))));
+    })];
+}
+function reaction(x) {
+  const d = inner(x), n = d.sample_size || d.exposure || 0;
+  return [h('section', { class: 'card stack' + (fresh ? ' fresh' : '') }, h('h2', {}, L(`What ${n} people did`, `${n} 位市民的反應`)), h('div', {}, crowdRows([[L('Liked it', '讚好'), d.likes || 0], [L('Commented', '留言'), d.comments || 0], [L('Shared it', '分享'), d.shares || 0]], n, null, () => {}))), h('section', { class: 'card tight' }, h('h2', {}, L('In their words', '他們的說法')), quotesOf(x).map((v) => h('blockquote', {}, v.text, h('footer', {}, v.who))))];
+}
+function result() {
+  const x = (snap.results || []).find((r) => r.id === opened); if (!x) { opened = null; return home(); }
+  const kind = /preflight/.test(x.tool) ? verdict : /reaction/.test(x.tool) ? reaction : /pulse|swarm/.test(x.tool) ? pulse : null, viral = inner(x).variants || [];
+  return h('div', { class: 'stack' }, h('div', {}, h('button', { class: 'pill', onclick: () => { opened = null; paint(); } }, L('Back', '返回'))), h('div', { class: 'tight' }, kind === verdict ? h('p', { class: 'soft' }, x.title) : h('h1', {}, x.title), simulated()), !x.data ? h('p', {}, L('The full result is not here yet. Ask your assistant to open it.', '完整結果尚未載入，請叫助理開啟。')) : kind ? kind(x) : viral.map((v) => h('section', { class: 'card' }, h('p', { style: 'white-space:pre-wrap' }, typeof v === 'string' ? v : v.text))));
+}
+
+const PLATFORMS = ['Instagram', 'Threads', 'Facebook', 'Xiaohongshu', 'TikTok', 'LinkedIn', 'X'];
+function check() {
+  S.platform ||= 'Instagram'; S.size ||= 12;
+  const count = h('span', { class: 'small soft num' }), err = h('p', { class: 'err', role: 'alert' }), btn = [];
+  const upd = () => { count.textContent = L(`${n0((S.text || '').length)} characters`, `${n0((S.text || '').length)} 字`); btn.forEach((b) => { b.disabled = !((S.text || '').trim() || S.media); }); };
+  const ta = h('textarea', { value: S.text || '', maxlength: 10000, placeholder: L('Paste the draft exactly as you will post it', '貼上草稿，與你將發佈的內容一樣'), oninput: (e) => { S.text = e.target.value; upd(); } });
+  const input = () => ({ text: S.text || '', platform: S.platform.toLowerCase(), locale: zh ? 'zh-HK' : 'en-US', ...(S.media ? { media: [{ type: S.media.type, mime_type: S.media.mime_type, data: S.media.data }] } : {}) });
+  const about = [[L('Platform', '平台'), S.platform]];
+  btn.push(h('button', { class: 'btn', onclick: () => confirmRun('preflight_check', input(), about) }, L(`Check the risk, ${price('preflight_check', {})} credits`, `檢查風險，${price('preflight_check', {})} 點`)), h('button', { class: 'btn quiet', onclick: () => confirmRun('simulate_reaction', { ...input(), sample_size: S.size }, [...about, [L('People', '人數'), S.size]]) }, L(`See ${S.size} people react`, `看 ${S.size} 人的反應`)));
+  const file = h('input', { type: 'file', class: 'in', accept: 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm', onchange: (e) => {
+    const f = e.target.files[0]; if (!f) return; const type = f.type.startsWith('video') ? 'video' : 'image', cap = type === 'video' ? 20 : 8;
+    if (!/^(image|video)\//.test(f.type) || f.size > cap * 1048576) { err.textContent = L(`Choose a picture up to 8 MB or a video up to 20 MB.`, '請選擇 8 MB 以內的圖片或 20 MB 以內的影片。'); e.target.value = ''; return; }
+    const rd = new FileReader(); rd.onload = () => { S.media = { type, mime_type: f.type, name: f.name, url: rd.result, data: String(rd.result).split(',')[1] }; paint(); }; rd.readAsDataURL(f);
+  } });
+  upd();
+  return h('div', { class: 'stack' }, h('h1', {}, L('How will this post land?', '這篇貼文會有甚麼反應？')), h('div', { class: 'two stack' }, h('section', { class: 'stack' }, h('div', { class: 'tight' }, h('div', { class: 'row between' }, h('label', { for: 'text' }, L('Your draft', '你的草稿')), count), make(ta, { id: 'text' })),
+    h('div', { class: 'tight' }, h('span', { style: 'font-weight:600' }, L('Where will you post it?', '會發佈到哪裏？')), h('div', { class: 'chips' }, PLATFORMS.map((p) => chip(p, S.platform === p, () => { S.platform = p; paint(); }))))),
+    h('section', { class: 'stack' }, S.media ? h('div', { class: 'row' }, S.media.type === 'image' ? h('img', { class: 'thumb', src: S.media.url, alt: '' }) : null, h('span', { class: 'clip', style: 'flex:1' }, S.media.name), h('button', { class: 'pill', onclick: () => { S.media = null; paint(); } }, L('Remove', '移除'))) : field('file', L('Picture or video (optional)', '圖片或影片（可選）'), file), err,
+      field('size', L(`Audience reaction: ${S.size} people`, `受眾反應：${S.size} 人`), h('input', { type: 'range', min: 6, max: 30, step: 1, value: S.size, onchange: (e) => { S.size = +e.target.value; paint(); } })), h('div', { class: 'row' }, btn))));
+}
+
+const AGES = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
+function ask() {
+  const q = (S.q ||= { scenario: '', text: '', options: ['', ''], multi: false, n: 30, ages: [], own: false });
+  const max = q.own ? 200 : 300; q.n = Math.min(q.n, max);
+  const err = h('p', { class: 'err', role: 'alert' }), cost = () => (q.own ? 0 : (parseInt((snap.prices || {}).run_pulse_check, 10) || 1) * q.n);
+  const people = h('label', { for: 'n' }), live = h('strong', { class: 'num' }), upd = () => { people.textContent = L(`How many people: ${q.n}`, `人數：${q.n}`); live.textContent = cost() ? L(`${n0(cost())} credits`, `${n0(cost())} 點`) : L('Free', '免費'); };
+  const run = () => {
+    const options = [...new Set(q.options.map((o) => o.trim()).filter(Boolean))];
+    if (!q.scenario.trim() || !q.text.trim() || options.length < 2) { err.textContent = L('Add the situation, a question and at least two different answers.', '請填寫情境、問題和最少兩個不同答案。'); return; }
+    const input = { project_name: q.text.trim().slice(0, 80), scenario: q.scenario.trim(), questions: [{ text: q.text.trim(), options, type: q.multi ? 'multi' : 'single' }], num_agents: q.n, locale: zh ? 'zh-HK' : 'en-US', ...(q.ages.length ? { filters: { age: AGES.filter((a) => q.ages.includes(a)).join(',') } } : {}), ...(q.own ? { engine: 'agent' } : {}) };
+    confirmRun(q.own ? 'start_own_swarm' : 'run_pulse_check', input, [[L('People', '人數'), n0(q.n)], [L('Ages', '年齡'), input.filters ? input.filters.age.replace(/,/g, ', ') : L('All adults', '所有成年人')]]);
+  };
+  upd();
+  return h('div', { class: 'stack' }, h('h1', {}, L('Ask a crowd, not one assistant', '問一群人，而不是一個助理')), h('div', { class: 'two stack' },
+    h('section', { class: 'stack' }, field('sc', L('The situation', '情境'), h('textarea', { value: q.scenario, maxlength: 10000, placeholder: L('A cafe near your office plans an oat latte at HK$68. A normal latte costs HK$42.', '你公司附近的咖啡店打算推出 HK$68 的燕麥奶咖啡，普通咖啡是 HK$42。'), oninput: (e) => { q.scenario = e.target.value; } }), L('Facts only. Selling words push people towards yes.', '只寫事實。推銷用語會令人傾向答「會」。')),
+      field('qt', L('Your question', '你的問題'), h('input', { class: 'in', value: q.text, maxlength: 500, oninput: (e) => { q.text = e.target.value; } })),
+      h('div', { class: 'tight' }, h('span', { style: 'font-weight:600' }, L('Possible answers', '可選答案')), q.options.map((o, i) => h('div', { class: 'row', style: 'flex-wrap:nowrap' }, h('input', { class: 'in', value: o, maxlength: 120, 'aria-label': L(`Answer ${i + 1}`, `答案 ${i + 1}`), oninput: (e) => { q.options[i] = e.target.value; } }), q.options.length > 2 && h('button', { class: 'pill', 'aria-label': L(`Remove answer ${i + 1}`, `移除答案 ${i + 1}`), onclick: () => { q.options.splice(i, 1); paint(); } }, '✕'))),
+        h('div', { class: 'chips' }, q.options.length < 10 && h('button', { class: 'chip', onclick: () => { q.options.push(''); paint(); } }, L('Add an answer', '加答案')), chip(L('Allow several', '可選多項'), q.multi, () => { q.multi = !q.multi; paint(); })))),
+    h('section', { class: 'card stack' }, h('div', { class: 'tight' }, h('span', { style: 'font-weight:600' }, L('Who to ask', '問誰')), h('div', { class: 'chips' }, chip(L('All adults', '所有成年人'), !q.ages.length, () => { q.ages = []; paint(); }), AGES.map((a) => chip(a, q.ages.includes(a), () => { q.ages = q.ages.includes(a) ? q.ages.filter((b) => b !== a) : [...q.ages, a]; paint(); })))),
+      h('div', {}, people, h('input', { id: 'n', type: 'range', min: 10, max, step: 10, value: q.n, oninput: (e) => { q.n = +e.target.value; upd(); } }), h('p', { class: 'small soft' }, L('30 for a first look, 100 or more for a decision.', '初步了解用 30 人，作決定用 100 人以上。'))),
+      host.ownSwarm !== false && h('div', { class: 'tight' }, h('span', { style: 'font-weight:600' }, L('Who answers', '由誰回答')), h('div', { class: 'chips' }, chip(L("Vitapia's swarm", 'Vitapia 模擬群體'), !q.own, () => { q.own = false; paint(); }), chip(L('My own agents', '我自己的助理'), q.own, () => { q.own = true; paint(); }))),
+      h('div', { class: 'row between' }, live, h('button', { class: 'btn', onclick: run }, L('Ask them', '開始提問'))), err)));
+}
+
+const DAYS = [['Mon', '一'], ['Tue', '二'], ['Wed', '三'], ['Thu', '四'], ['Fri', '五'], ['Sat', '六'], ['Sun', '日']], GOALS = { views: ['Views', '瀏覽'], reach: ['Reach', '觸及'], likes: ['Likes', '讚好'], comments: ['Comments', '留言'], shares: ['Shares', '分享'], saves: ['Saves', '收藏'], engagement: ['Engagement', '互動'] };
+const slotName = (x) => { const [d, t] = x.split(' '); return zh ? `星期${(DAYS.find((y) => y[0] === d) || [d, d])[1]} ${t}` : x; };
+const SURE = { strong: ['Strong', '證據充分'], suggestive: ['Worth testing', '值得測試'], weak: ['Too early to say', '言之尚早'] };
+function account() {
+  const a = snap.report; if (!a) return h('div', { class: 'stack' }, h('h1', {}, L('What works on your account?', '你的帳戶靠甚麼取勝？')), quiet(L('No report yet', '尚未有報告'), L('Give your assistant an export or screenshots of 50 or more past posts. The report is free.', '把 50 篇以上舊貼文的匯出檔或截圖交給助理，報告是免費的。')));
+  const goals = Object.keys(a.by_goal || {}), g = goals.includes(S.goal) ? S.goal : goals[0], b = (a.by_goal || {})[g] || {}, slots = a.slots || [];
+  const lifts = (list, down) => (list || []).filter((f) => f.evidence !== 'weak').slice(0, 4).map((f) => h('div', { class: 'lift' + (down ? ' down' : '') }, h('strong', {}, f.value), h('strong', { class: 'num' }, `${f.lift_pct > 0 ? '+' : ''}${f.lift_pct}%`), h('div', { class: 'track' }, h('i', { style: `width:${Math.min(100, Math.abs(f.lift_pct))}%` })), h('span', { class: 'small soft' }, L(...(SURE[f.evidence] || SURE.weak)) + L(`, ${f.posts} posts`, `，${f.posts} 篇貼文`))));
+  const blocks = [...new Set(slots.map((x) => x.slot.split(' ')[1]))].sort(), at = (d, t) => slots.find((x) => x.slot.startsWith(d) && x.slot.endsWith(t)), sel = slots.find((x) => x.slot === S.slot);
+  return h('div', { class: 'stack' }, h('h1', {}, L('What works on your account', '甚麼內容最適合你的帳戶')), h('p', { class: 'soft' }, [a.platform, L(`${(a.data || {}).posts_used || a.posts || ''} posts`, `${(a.data || {}).posts_used || a.posts || ''} 篇貼文`), a.at && when(a.at)].filter(Boolean).join(', ')), a.summary && h('p', {}, a.summary),
+    h('div', { class: 'two stack' }, h('section', { class: 'card stack' }, h('div', { class: 'chips' }, goals.map((k) => chip(L(...(GOALS[k] || [k, k])), k === g, () => { S.goal = k; paint(); }))), h('h2', {}, L('Do more', '多做')), lifts(b.do_more).length ? lifts(b.do_more) : h('p', { class: 'soft' }, L('Nothing proven yet.', '暫未有證據。')), lifts(b.do_less, true).length > 0 && [h('h2', {}, L('Do less', '少做')), lifts(b.do_less, true)]),
+      slots.length > 0 && h('section', { class: 'card stack' }, h('h2', {}, L('When posts did well', '甚麼時間表現較好')), h('div', { class: 'heat' }, h('span'), DAYS.map((d) => h('span', { class: 'soft' }, L(...d))), blocks.map((t) => [h('span', { class: 'soft num' }, t.slice(0, 2)), DAYS.map(([d]) => { const c = at(d, t); if (!c) return h('span', { class: 'none' }); const thin = c.posts < 3, m = Math.min(60, 12 + Math.abs(c.lift_pct) / 2); return h('button', { class: 'num', 'aria-pressed': String(S.slot === c.slot), 'aria-label': L(`${c.slot}, ${c.posts} posts, ${c.lift_pct}% against typical`, `${slotName(c.slot)}，${c.posts} 篇，與一般相比 ${c.lift_pct}%`), style: thin ? '' : `background:color-mix(in srgb,var(${c.lift_pct >= 0 ? '--tram' : '--red'}) ${m}%,var(--card))`, onclick: () => { S.slot = S.slot === c.slot ? null : c.slot; paint(); } }, c.posts); })])),
+        h('p', { class: 'small soft' }, sel ? L(`${sel.slot}: ${sel.posts} posts, ${sel.lift_pct > 0 ? '+' : ''}${sel.lift_pct}% against your typical post.`, `${slotName(sel.slot)}：${sel.posts} 篇，與一般貼文相比 ${sel.lift_pct > 0 ? '+' : ''}${sel.lift_pct}%。`) + (sel.posts < 3 ? L(' Too few to trust.', ' 數量太少，未足為據。') : '') : L('Numbers are how many posts you made then. Grey means too few to judge. Tap a square.', '數字是當時的貼文數量，灰色代表數量太少。點選方格查看。')))));
+}
+function plan() {
+  const p = snap.plan || []; if (!p.length) return h('div', { class: 'stack' }, h('h1', {}, L('Your week', '本週計劃')), quiet(L('Nothing planned', '尚未有計劃'), L('Ask your assistant for a one-week plan. It uses your account report and costs nothing.', '叫助理按你的帳戶報告制定一週計劃，費用全免。')));
+  const tops = {}; // one scale for the whole week, so the bars can be compared
+  for (const x of p) for (const [m, f] of Object.entries((x.forecast || {}).expected || {})) tops[m] = Math.max(tops[m] || 1, f.range_80pct[1] * 1.05, ((x.actual || {})[m] || 0) * 1.05);
+  return h('div', { class: 'stack' }, h('h1', {}, L('Your week', '本週計劃')), h('p', { class: 'small soft' }, L('The bar is where about 8 in 10 posts like this landed. The line is the likely number, the dot what really happened.', '橫條是約八成同類貼文的範圍，直線是較可能的數字，圓點是實際結果。')), h('div', { class: 'card' }, p.map((x) => {
+    const ex = (x.forecast || {}).expected || {}, m = ex.views ? 'views' : Object.keys(ex)[0], f = ex[m], a = m && (x.actual || {})[m], max = tops[m] || 1, at = (v) => `${(v / max) * 100}%`;
+    return h('div', { class: 'tight', style: 'padding:14px 0;border-bottom:1px solid var(--line)' }, h('div', { class: 'row between' }, h('strong', {}, when(x.publish_at)), h('span', { class: 'soft small' }, x.format)), h('p', {}, x.text), f && [h('div', { class: 'range', 'aria-hidden': 'true' }, h('i', { style: `left:${at(f.range_80pct[0])};width:${((f.range_80pct[1] - f.range_80pct[0]) / max) * 100}%` }), h('b', { style: `left:${at(f.likely)}` }), a != null && h('u', { style: `left:${at(a)}` })), h('p', { class: 'small num' }, L(`Likely ${n0(f.likely)} ${L(...GOALS[m]).toLowerCase()}, between ${n0(f.range_80pct[0])} and ${n0(f.range_80pct[1])}`, `較可能有 ${n0(f.likely)} 次${GOALS[m][1]}，範圍 ${n0(f.range_80pct[0])} 至 ${n0(f.range_80pct[1])}`) + (a != null ? L(`. It got ${n0(a)}.`, `。實際 ${n0(a)}。`) : ''))],
+      a == null && h('div', {}, h('button', { class: 'pill', onclick: () => { S.text = x.text; go('check'); } }, L('Check this post', '檢查這篇貼文'))));
+  })));
+}
+
+// ------------------------------------------------------------------ paint and sync
+function paint() {
+  const root = document.documentElement; root.lang = zh ? 'zh-Hant-HK' : 'en';
+  $('demo').hidden = !host.demo && !stale; $('demo').textContent = stale ? L('Could not refresh. This is the last saved version.', '未能更新，現正顯示上次儲存的內容。') : L('Made-up data. Nothing here is a real result.', '示範數據，並非真實結果。');
+  $('lang').textContent = zh ? 'English' : '中文'; $('lang').lang = zh ? 'en' : 'zh-Hant-HK'; $('lang').setAttribute('aria-label', zh ? 'Switch to English' : '轉用中文');
+  $('credits').textContent = L(`${n0(snap.credits)} credits`, `${n0(snap.credits)} 點`);
+  const unread = (snap.results || []).some((r) => r.isNew);
+  $('nav').replaceChildren(...Object.entries(TABS).map(([k, [en, z, d]]) => h('button', { 'aria-current': S.tab === k ? 'page' : null, onclick: () => go(k) }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d })), L(en, z), k === 'home' && unread && h('i', { role: 'img', 'aria-label': L('New result', '有新結果') }))));
+  $('main').replaceChildren(opened ? result() : { home, check, ask, account, plan }[S.tab]());
+}
+let timer, stale = false;
+async function sync() {
+  clearTimeout(timer);
+  try {
+    const d = await host.read(); if (stale) { stale = false; sig = ''; } snap = d.snapshot; rows = d.rows || []; pickLang();
+    const now = JSON.stringify([snap.updatedAt, rows.map((r) => [r.id, r.status, r.progress])]);
+    // Never redraw under someone who is typing.
+    if (now !== sig && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) { if (sig && (snap.results || []).some((r) => r.isNew)) $('live').textContent = L('A new result is ready.', '有新結果。'); sig = now; paint(); }
+  } catch (e) { if (!snap) $('main').replaceChildren(h('p', { class: 'card' }, 'Vitapia: ' + e.message)); else if (!stale) { stale = true; paint(); } }
+  timer = setTimeout(sync, busy().length ? 4000 : 60000);
+}
+addEventListener('focus', () => snap && sync());
+addEventListener('languagechange', () => { if (snap) { pickLang(); paint(); } });
+$('lang').addEventListener('click', () => {
+  if (!snap) return;
+  picked = { locale: zh ? 'en-US' : 'zh-HK', over: (snap && snap.locale) || '' };
+  try { localStorage.setItem('vitapia-lang', JSON.stringify(picked)); } catch { /* see above */ }
+  pickLang(); if (host.demo) { host = demoHost(); opened = null; sig = ''; sync(); } else { paint(); Promise.resolve(host.setLocale && host.setLocale(picked.locale)).catch(() => {}); }
+});
+$('credits').addEventListener('click', () => { const u = (snap.links || {}).billing; if (/^https:\/\//.test(u || '')) window.open(u, '_blank', 'noopener'); });
+
+// ------------------------------------------------------------------ made-up data, used only without a host
+function demoHost() {
+  const P = (age, gender, occupation, district) => ({ age, gender, occupation, district }), z = zh, T = (a, b) => (z ? b : a), now = Date.now();
+  const O = [T('Yes, regularly', '會，經常買'), T('Yes, now and then', '會，間中買'), T('No, too expensive', '不會，太貴'), T('No, not interested', '不會，沒興趣')];
+  const survey = (id, title, c, n) => ({ id, tool: 'run_pulse_check', title, at: new Date(now - 36e5).toISOString(), isNew: true, data: { answered_by: "Vitapia's swarm", progress: { completed: n, total: n }, questions: [{ q_id: 'Q1', text: title, options: O, type: 'single' }], answers_per_round: [{ Q1: Object.fromEntries(O.map((o, i) => [o, c[i]])) }], quotes: [
+    { question: 'Q1', choice: O[2], reasoning: T('HK$68 is more than my lunch. I would have the normal one.', 'HK$68 貴過我一個午餐，我會買普通那杯。'), person: P('45-54', T('Female', '女'), T('Clerk', '文員'), T('Kwun Tong', '觀塘')) }, { question: 'Q1', choice: O[1], reasoning: T('A Friday treat, maybe. Not every day.', '星期五獎勵自己還可以，不會每天買。'), person: P('25-34', T('Female', '女'), T('Designer', '設計師'), T('Wan Chai', '灣仔')) }, { question: 'Q1', choice: O[3], reasoning: T('I drink milk tea at the cha chaan teng. That is enough for me.', '我飲慣茶餐廳奶茶，已經足夠。'), person: P('65+', T('Male', '男'), T('Retired', '退休'), T('Sham Shui Po', '深水埗')) }, { question: 'Q1', choice: O[0], reasoning: T('I cannot have dairy, so I already pay extra for oat milk.', '我不能喝牛奶，一向都要加錢轉燕麥奶。'), person: P('18-24', T('Male', '男'), T('Student', '學生'), T('Sha Tin', '沙田')) }] } });
+  const check = { id: 'val_demo', tool: 'preflight_check', title: T('"Work harder, sleep later" gym post', '「努力啲，遲啲瞓」健身貼文'), at: new Date(now - 864e5).toISOString(), data: { result: { pr_risk: { score: 58, level: 'medium', triggers: [T('Praises overwork while long hours are a sore point', '在工時長備受關注時讚揚過勞')], rationale: T('The joke reads as pressure to people who already work late.', '對已經要加班的人來說，這個玩笑像是施壓。') }, revised_post: { text: T('Long day? Twenty minutes is enough. We are open until 11.', '辛苦一整天？二十分鐘就夠。我們開到晚上 11 時。') }, insights: { predicted_comments: [{ text: T('Easy to say when you finish at six.', '你六點放工就講得輕鬆。') }] }, similar_cases: [] } } };
+  const f = (likely, lo, hi) => ({ expected: { views: { likely, range_80pct: [lo, hi] } } }), day = (d, hr) => { const x = new Date(now + d * 864e5); x.setHours(hr, 0, 0, 0); return x.toISOString(); };
+  const F = (value, lift_pct, evidence, posts) => ({ value, lift_pct, evidence, posts });
+  const snapshot = { credits: 240, prices: { preflight_check: 20, simulate_reaction: '1 per person', run_pulse_check: '1 x people', go_viral: 10, start_own_swarm: 0 }, next: T('check the gym rewrite with 12 people.', '用 12 人測試健身貼文的新版本。'), updatedAt: 1, results: [survey('SIM-demo', T('Would you buy the oat latte at HK$68?', '你會買 HK$68 的燕麥奶咖啡嗎？'), [4, 11, 19, 6], 40), check],
+    report: { platform: 'Instagram', posts: 84, summary: T('Recipes get saved, videos get seen. Lunchtime looks good, but only because you post videos then.', '食譜多人收藏，影片多人看。午間看似較好，其實是因為你多在那時發影片。'), by_goal: { views: { do_more: [F(T('Video', '影片'), 96, 'strong', 31), F(T('Questions in the first line', '第一句用問題'), 34, 'suggestive', 9)], do_less: [F(T('Promotions', '推廣'), -38, 'strong', 22)] }, saves: { do_more: [F(T('Recipes', '食譜'), 180, 'strong', 27)], do_less: [] } }, slots: DAYS.flatMap(([d], i) => ['09:00-12:00', '12:00-15:00', '18:00-21:00', '21:00-24:00'].map((t, j) => ({ slot: `${d} ${t}`, posts: (i * 3 + j * 2) % 7, lift_pct: ((i * 37 + j * 53) % 120) - 45 }))).filter((x) => x.posts) },
+    plan: [{ publish_at: day(-1, 19), format: T('Video', '影片'), text: T('How we steam rice in four minutes', '四分鐘蒸好一鍋飯'), forecast: f(2100, 900, 4300), actual: { views: 2650 } }, { publish_at: day(1, 12), format: T('Photo', '相片'), text: T('Which bun would you save for last?', '哪個包你會留到最後才吃？'), forecast: f(1200, 500, 2600) }, { publish_at: day(3, 19), format: T('Video', '影片'), text: T('Egg tarts, from flour to box', '蛋撻：由麵粉到外賣盒'), forecast: f(2300, 1000, 4700) }] };
+  const rows = [];
+  return { demo: true, read: async () => structuredClone({ snapshot, rows }), seen: (id) => { snapshot.results.find((r) => r.id === id).isNew = false; }, enqueue: async (row) => {
+    const total = row.input.num_agents || row.input.sample_size || 0; rows.push(row); let done = 0;
+    const tick = () => { row.status = 'running'; if (total) row.progress = { completed: Math.min(total, done += Math.ceil(total / 5)), total }; if (done < total || (!total && !done++)) return setTimeout(tick, 1300);
+      row.status = 'done'; snapshot.credits -= row.maxCredits; snapshot.updatedAt++; const id = 'demo' + rows.length, at = new Date().toISOString();
+      if (/pulse|swarm/.test(row.tool)) { const q = row.input.questions[0], c = {}; let left = total; q.options.forEach((o, i) => { c[o] = i === q.options.length - 1 ? left : Math.round(left * .45); left -= c[o]; }); snapshot.results.unshift({ id, tool: row.tool, title: q.text, at, isNew: true, data: { answered_by: row.tool === 'start_own_swarm' ? { model: T('your agents', '你的助理') } : 'swarm', progress: row.progress, questions: [{ q_id: 'Q1', ...q }], answers_per_round: [{ Q1: c }], quotes: [] } }); }
+      else if (row.tool === 'simulate_reaction') snapshot.results.unshift({ id, tool: row.tool, title: row.input.text.slice(0, 60), at, isNew: true, data: { result: { sample_size: total, likes: Math.round(total * .4), comments: 2, shares: 1, sample_comments: [{ text: T('Made-up comment.', '示範留言。'), persona: '25-34' }] } } });
+      else snapshot.results.unshift({ ...structuredClone(check), id, title: row.input.text.slice(0, 60), at, isNew: true }); };
+    setTimeout(tick, 900); } };
+}
+pickLang();
+let host = window.vitapiaHost || demoHost();
+sync();
+})();
+</script>
+</body>
+</html>

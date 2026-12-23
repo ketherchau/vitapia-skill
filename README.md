@@ -76,7 +76,7 @@ Say each step to your assistant as it is.
 2. **Connect:** add the connector `https://www.vitapia.app/api/mcp`, then sign up or sign in.
 3. **Verify your email** to receive your welcome credits.
 4. **Test the connection:** "Check my Vitapia status."
-5. **Create a space:** "Create a space for Vitapia."
+5. **Create a space:** "Create a space for Vitapia." It comes with a ready-made page: tap the people on a Hong Kong street crossing to hear what they think. [Open the file](skills/vitapia/assets/space.html) to see it with made-up data.
 6. **Learn from your account:** "Analyse my Instagram and tell me what works."
 7. **Check a real draft:** "Run a Pre-Flight Check on this post."
 8. **Ask the public:** "Do a small Pulse Check on this price."
